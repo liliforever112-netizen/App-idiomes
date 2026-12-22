@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#1D4ED8"/>
+  <path d="M132 184C132 150.863 158.863 124 192 124H320C353.137 124 380 150.863 380 184V286C380 319.137 353.137 346 320 346H226L156 398V346C142.745 346 132 335.255 132 322V184Z" stroke="#FFFFFF" stroke-width="28" stroke-linejoin="round"/>
+  <text x="256" y="274" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, 'Times New Roman', serif" font-size="168" font-weight="700">G</text>
+</svg>

@@ -1,0 +1,68 @@
+import type { BadgeDefinition } from '../types/language';
+
+export const BADGES: BadgeDefinition[] = [
+  {
+    id: 'first_lesson',
+    titleCa: 'Primera passa',
+    descriptionCa: 'Completa el teu primer exercici diari de gramàtica o vocabulari.',
+    requirementCa: '1 exercici completat',
+    iconName: 'book',
+    xpBonus: 20,
+  },
+  {
+    id: 'placement_done',
+    titleCa: 'Brúixola inicial',
+    descriptionCa: 'Fes el test de nivell interactiu per personalitzar el teu itinerari.',
+    requirementCa: '1 test de nivell',
+    iconName: 'compass',
+    xpBonus: 35,
+  },
+  {
+    id: 'streak_3',
+    titleCa: 'Constància inicial',
+    descriptionCa: 'Mantén una ratxa activa d’estudi durant 3 dies consecutius.',
+    requirementCa: 'Ratxa de 3 dies',
+    iconName: 'flame',
+    xpBonus: 40,
+  },
+  {
+    id: 'streak_7',
+    titleCa: 'Setmana imparable',
+    descriptionCa: 'Set dies seguits practicant idiomes amb regularitat.',
+    requirementCa: 'Ratxa de 7 dies',
+    iconName: 'target',
+    xpBonus: 100,
+  },
+  {
+    id: 'voice_practice',
+    titleCa: 'Veu nativa',
+    descriptionCa: 'Practica 5 frases a l’estudi de pronunciació amb àudio.',
+    requirementCa: '5 frases practicades',
+    iconName: 'mic',
+    xpBonus: 30,
+  },
+  {
+    id: 'polyglot_3',
+    titleCa: 'Explorador poliglot',
+    descriptionCa: 'Practica almenys 3 idiomes diferents dins de Glossa.',
+    requirementCa: '3 idiomes iniciats',
+    iconName: 'globe',
+    xpBonus: 60,
+  },
+  {
+    id: 'offline_ready',
+    titleCa: 'Viatger offline',
+    descriptionCa: 'Descarrega un paquet d’idioma per estudiar sense connexió.',
+    requirementCa: '1 paquet offline',
+    iconName: 'wifi-off',
+    xpBonus: 25,
+  },
+  {
+    id: 'xp_250',
+    titleCa: 'Domini constant',
+    descriptionCa: 'Acumula 250 punts XP amb els teus exercicis i repassos.',
+    requirementCa: '250 XP totals',
+    iconName: 'award',
+    xpBonus: 50,
+  },
+];

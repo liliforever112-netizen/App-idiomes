@@ -1,0 +1,6 @@
+{
+  "name": "Glossa",
+  "description": "Aplicació per aprendre idiomes (rus, grec, asturià, francès, català, castellà i més) amb exercicis diaris, àudios de pronunciació, recompenses, estadístiques, test de nivell i mode offline.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

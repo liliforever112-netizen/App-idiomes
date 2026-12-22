@@ -1,0 +1,226 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Reusable Hardened Primitives ----
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isDateKey(key) {
+      return key is string && key.size() == 10 && key.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidLang(lang) {
+      return lang is string && lang in ['ru', 'el', 'ast', 'fr', 'ca', 'es', 'it', 'de'];
+    }
+
+    function isValidLevel(level) {
+      return level is string && level in ['A1', 'A2', 'B1', 'B2'];
+    }
+
+    function isValidBoundedStringList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 64));
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidUserProfile(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 80))
+        && isValidLang(data.selectedLanguageId)
+        && data.dailyGoalXp is int && data.dailyGoalXp in [15, 30, 60]
+        && data.xp is int && data.xp >= 0 && data.xp <= 1000000
+        && data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000
+        && data.bestStreak is int && data.bestStreak >= 0 && data.bestStreak <= 10000
+        && data.streakFreezes is int && data.streakFreezes >= 0 && data.streakFreezes <= 100
+        && data.totalExercises is int && data.totalExercises >= 0 && data.totalExercises <= 100000
+        && data.totalCorrect is int && data.totalCorrect >= 0 && data.totalCorrect <= 100000
+        && data.totalPronunciationPracticed is int && data.totalPronunciationPracticed >= 0 && data.totalPronunciationPracticed <= 100000
+        && data.studyMinutes is int && data.studyMinutes >= 0 && data.studyMinutes <= 500000
+        && data.lastStudyDate is string && data.lastStudyDate.size() <= 10 && data.lastStudyDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$|^$')
+        && isValidBoundedStringList(data.unlockedBadgeIds, 30)
+        && isValidBoundedStringList(data.masteredCardIds, 200)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLanguageProgress(data, userId, languageId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidLang(data.languageId)
+        && data.languageId == languageId
+        && isValidLevel(data.level)
+        && data.placementCompleted is bool
+        && data.placementScore is int && data.placementScore >= 0 && data.placementScore <= 100
+        && data.xp is int && data.xp >= 0 && data.xp <= 500000
+        && data.exercisesCompleted is int && data.exercisesCompleted >= 0 && data.exercisesCompleted <= 50000
+        && data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 50000
+        && data.vocabularyScore is int && data.vocabularyScore >= 0 && data.vocabularyScore <= 10000
+        && data.grammarScore is int && data.grammarScore >= 0 && data.grammarScore <= 10000
+        && data.listeningScore is int && data.listeningScore >= 0 && data.listeningScore <= 10000
+        && data.pronunciationCount is int && data.pronunciationCount >= 0 && data.pronunciationCount <= 10000
+        && data.masteredWords is int && data.masteredWords >= 0 && data.masteredWords <= 5000
+        && data.offlineCached is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyActivity(data, userId, dateKey) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isDateKey(data.dateKey)
+        && data.dateKey == dateKey
+        && data.xp is int && data.xp >= 0 && data.xp <= 50000
+        && data.exercisesCompleted is int && data.exercisesCompleted >= 0 && data.exercisesCompleted <= 5000
+        && data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 5000
+        && data.minutes is int && data.minutes >= 0 && data.minutes <= 1440
+        && data.languagesStudied is list
+        && data.languagesStudied.size() <= 8
+        && (data.languagesStudied.size() == 0 || isValidLang(data.languagesStudied[0]))
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- /users/{userId} ----
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && incoming().keys().hasAll([
+          'ownerId', 'selectedLanguageId', 'dailyGoalXp', 'xp', 'streakDays',
+          'bestStreak', 'streakFreezes', 'totalExercises', 'totalCorrect',
+          'totalPronunciationPracticed', 'studyMinutes', 'lastStudyDate',
+          'unlockedBadgeIds', 'masteredCardIds', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'ownerId', 'displayName', 'selectedLanguageId', 'dailyGoalXp', 'xp',
+          'streakDays', 'bestStreak', 'streakFreezes', 'totalExercises', 'totalCorrect',
+          'totalPronunciationPracticed', 'studyMinutes', 'lastStudyDate',
+          'unlockedBadgeIds', 'masteredCardIds', 'createdAt', 'updatedAt'
+        ])
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'selectedLanguageId', 'dailyGoalXp', 'xp', 'streakDays',
+          'bestStreak', 'streakFreezes', 'totalExercises', 'totalCorrect',
+          'totalPronunciationPracticed', 'studyMinutes', 'lastStudyDate',
+          'unlockedBadgeIds', 'masteredCardIds', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+
+      // ---- /users/{userId}/languages/{languageId} ----
+      match /languages/{languageId} {
+        allow get: if isValidId(userId) && isValidLang(languageId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidLang(languageId)
+          && isOwner(userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'languageId', 'level', 'placementCompleted', 'placementScore',
+            'xp', 'exercisesCompleted', 'correctCount', 'vocabularyScore',
+            'grammarScore', 'listeningScore', 'pronunciationCount',
+            'masteredWords', 'offlineCached', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'languageId', 'level', 'placementCompleted', 'placementScore',
+            'xp', 'exercisesCompleted', 'correctCount', 'vocabularyScore',
+            'grammarScore', 'listeningScore', 'pronunciationCount',
+            'masteredWords', 'offlineCached', 'updatedAt'
+          ])
+          && isValidLanguageProgress(incoming(), userId, languageId)
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId)
+          && isValidLang(languageId)
+          && isOwner(userId)
+          && isValidLanguageProgress(incoming(), userId, languageId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().languageId == existing().languageId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'level', 'placementCompleted', 'placementScore', 'xp',
+            'exercisesCompleted', 'correctCount', 'vocabularyScore',
+            'grammarScore', 'listeningScore', 'pronunciationCount',
+            'masteredWords', 'offlineCached', 'updatedAt'
+          ]);
+
+        allow delete: if false;
+      }
+
+      // ---- /users/{userId}/activity/{dateKey} ----
+      match /activity/{dateKey} {
+        allow get: if isValidId(userId) && isDateKey(dateKey) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isDateKey(dateKey)
+          && isOwner(userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'dateKey', 'xp', 'exercisesCompleted',
+            'correctCount', 'minutes', 'languagesStudied', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'dateKey', 'xp', 'exercisesCompleted',
+            'correctCount', 'minutes', 'languagesStudied', 'updatedAt'
+          ])
+          && isValidDailyActivity(incoming(), userId, dateKey)
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId)
+          && isDateKey(dateKey)
+          && isOwner(userId)
+          && isValidDailyActivity(incoming(), userId, dateKey)
+          && incoming().ownerId == existing().ownerId
+          && incoming().dateKey == existing().dateKey
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'xp', 'exercisesCompleted', 'correctCount',
+            'minutes', 'languagesStudied', 'updatedAt'
+          ]);
+
+        allow delete: if false;
+      }
+    }
+  }
+}

@@ -1,0 +1,239 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Learner preferences, daily streak, rewards, and aggregate study metrics without sensitive PII.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the profile owner."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional display name chosen by the user."
+        },
+        "selectedLanguageId": {
+          "type": "string",
+          "enum": ["ru", "el", "ast", "fr", "ca", "es", "it", "de"],
+          "description": "Currently active target language code."
+        },
+        "dailyGoalXp": {
+          "type": "integer",
+          "description": "Daily XP study target (15, 30, or 60)."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total accumulated experience points."
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Current consecutive study streak in days."
+        },
+        "bestStreak": {
+          "type": "integer",
+          "description": "Highest achieved streak in days."
+        },
+        "streakFreezes": {
+          "type": "integer",
+          "description": "Available streak protector tokens."
+        },
+        "totalExercises": {
+          "type": "integer",
+          "description": "Total completed exercises."
+        },
+        "totalCorrect": {
+          "type": "integer",
+          "description": "Total correctly answered exercises."
+        },
+        "totalPronunciationPracticed": {
+          "type": "integer",
+          "description": "Total pronunciation phrases practiced."
+        },
+        "studyMinutes": {
+          "type": "integer",
+          "description": "Cumulative estimated study minutes."
+        },
+        "lastStudyDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$|^$",
+          "description": "Last study day formatted as YYYY-MM-DD."
+        },
+        "unlockedBadgeIds": {
+          "type": "array",
+          "description": "Bounded list of unlocked reward badge IDs."
+        },
+        "masteredCardIds": {
+          "type": "array",
+          "description": "Bounded list of mastered vocabulary card IDs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "selectedLanguageId",
+        "dailyGoalXp",
+        "xp",
+        "streakDays",
+        "bestStreak",
+        "streakFreezes",
+        "totalExercises",
+        "totalCorrect",
+        "totalPronunciationPracticed",
+        "studyMinutes",
+        "lastStudyDate",
+        "unlockedBadgeIds",
+        "masteredCardIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LanguageProgress": {
+      "title": "LanguageProgress",
+      "description": "Per-language CEFR level, placement result, mastery metrics, and offline pack flag.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "languageId": {
+          "type": "string",
+          "enum": ["ru", "el", "ast", "fr", "ca", "es", "it", "de"]
+        },
+        "level": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2"]
+        },
+        "placementCompleted": {
+          "type": "boolean"
+        },
+        "placementScore": {
+          "type": "integer"
+        },
+        "xp": {
+          "type": "integer"
+        },
+        "exercisesCompleted": {
+          "type": "integer"
+        },
+        "correctCount": {
+          "type": "integer"
+        },
+        "vocabularyScore": {
+          "type": "integer"
+        },
+        "grammarScore": {
+          "type": "integer"
+        },
+        "listeningScore": {
+          "type": "integer"
+        },
+        "pronunciationCount": {
+          "type": "integer"
+        },
+        "masteredWords": {
+          "type": "integer"
+        },
+        "offlineCached": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "languageId",
+        "level",
+        "placementCompleted",
+        "placementScore",
+        "xp",
+        "exercisesCompleted",
+        "correctCount",
+        "vocabularyScore",
+        "grammarScore",
+        "listeningScore",
+        "pronunciationCount",
+        "masteredWords",
+        "offlineCached",
+        "updatedAt"
+      ]
+    },
+    "DailyActivity": {
+      "title": "DailyActivity",
+      "description": "Daily study summary for streak verification and progress charts.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "xp": {
+          "type": "integer"
+        },
+        "exercisesCompleted": {
+          "type": "integer"
+        },
+        "correctCount": {
+          "type": "integer"
+        },
+        "minutes": {
+          "type": "integer"
+        },
+        "languagesStudied": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "dateKey",
+        "xp",
+        "exercisesCompleted",
+        "correctCount",
+        "minutes",
+        "languagesStudied",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user learning profile, streak, XP, and reward state."
+    },
+    "/users/{userId}/languages/{languageId}": {
+      "schema": { "$ref": "#/entities/LanguageProgress" },
+      "description": "Per-language CEFR level, placement score, and mastery breakdown."
+    },
+    "/users/{userId}/activity/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyActivity" },
+      "description": "Daily XP and exercise activity records for charts and streaks."
+    }
+  }
+}
